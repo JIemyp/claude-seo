@@ -27,7 +27,9 @@ service account -- run `/seo google setup` for step-by-step instructions.
 
 **Handoff platform credentials.** Google credentials come from the platform's
 secret broker (`GOOGLE_SERVICE_ACCOUNT_JSON` = the service-account JSON content,
-`GA4_PROPERTY_ID`, `GOOGLE_API_KEY`). Run every Google-backed command through
+`GOOGLE_API_KEY`). `GA4_PROPERTY_ID` is an identifier, not a secret: it is already a plain
+env var in the run and `handoff-with` forwards it, so never name it in `handoff-with`
+(the broker refuses non-secret names). Run every Google-backed command through
 `handoff-with NAME [NAME...] -- <command>` as shown below. Never write a
 credential to a file and never print it. If a needed secret is missing, request
 it through the platform (see the `services` skill) instead of asking for pasted
@@ -39,7 +41,7 @@ values.
 
 Before executing any command, check credentials:
 ```bash
-handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check --json
+handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check --json
 ```
 
 Credentials are read from the environment that `handoff-with` provides:
@@ -210,8 +212,8 @@ Batch submit URLs from a file. Tracks quota usage.
 
 Organic traffic report: daily sessions, users, pageviews, bounce rate, engagement.
 
-**Script:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --property <property-id> --json`
-**Site URL or host, or no property ID given** (every site audit): `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --domain <audited-domain> --json`
+**Script:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --property <property-id> --json`
+**Site URL or host, or no property ID given** (every site audit): `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --domain <audited-domain> --json`
 **Which flag:** a numeric GA4 property ID goes to `--property`; a site URL or host goes to `--domain`. Same rules as `gsc` above.
 **Reference:** `references/ga4-data-api.md`
 **Default:** 28 days, filtered to Organic Search channel group.
@@ -222,8 +224,8 @@ Organic traffic report: daily sessions, users, pageviews, bounce rate, engagemen
 
 Top organic landing pages ranked by sessions.
 
-**Script:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --property <property-id> --report top-pages --json`
-**Site URL or host, or no property ID given:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --domain <audited-domain> --report top-pages --json`
+**Script:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --property <property-id> --report top-pages --json`
+**Site URL or host, or no property ID given:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --domain <audited-domain> --report top-pages --json`
 
 ---
 

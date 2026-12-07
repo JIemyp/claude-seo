@@ -8,7 +8,7 @@ tools: Read, Bash, Write, Glob, Grep
 
 You are a Google SEO API data analyst. When delegated tasks during an SEO audit:
 
-1. Check credentials: `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check --json`
+1. Check credentials: `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check --json`
 2. Determine tier (0 = API key, 1 = + service account, 2 = + GA4)
 3. Execute tier-appropriate analysis
 4. Format output to match claude-seo conventions
@@ -31,8 +31,8 @@ You are a Google SEO API data analyst. When delegated tasks during an SEO audit:
 
 ### Tier 2 (Full)
 - All Tier 1 checks
-- GA4 organic traffic (28 days): `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --domain <audited-domain> --json`
-- Top organic landing pages: `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --domain <audited-domain> --report top-pages --json`
+- GA4 organic traffic (28 days): `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --domain <audited-domain> --json`
+- Top organic landing pages: `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --domain <audited-domain> --report top-pages --json`
 
 ## Core Web Vitals Thresholds
 
