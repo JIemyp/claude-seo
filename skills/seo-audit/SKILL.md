@@ -40,7 +40,7 @@ Markdown templates for `FULL-AUDIT-REPORT.md` and `ACTION-PLAN.md`.
    - `seo-backlinks` -- Backlink profile data: DA/PA, referring domains, anchor text, toxic links (include when Moz or Bing API credentials detected via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run backlinks_auth.py --check`, or always include Common Crawl domain-level metrics)
    - `seo-local` -- GBP signals, NAP consistency, reviews, local schema, industry-specific local factors (include when Local Service industry detected: brick-and-mortar, SAB, or hybrid business type)
    - `seo-maps` -- Geo-grid rank tracking, GBP audit, review intelligence, competitor radius mapping (include when Local Service detected AND DataForSEO MCP available. seo-maps has no MCP tools: first get the DataForSEO maps data through the `seo-dataforseo` agent or your own DataForSEO MCP tools, then pass it in the seo-maps prompt; without it seo-maps runs the free tier. The report must say which tier was used)
-   - `seo-google` -- CWV field data (CrUX), URL indexation (GSC), organic traffic (GA4) (include when Google API credentials detected via `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check`)
+   - `seo-google` -- CWV field data (CrUX), URL indexation (GSC), organic traffic (GA4) (include when Google API credentials detected via `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check`)
    - `seo-matomo` -- Matomo Reporting API: organic traffic, landing pages, device / country splits, referrer analysis (include when Matomo credentials detected via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run matomo_auth.py --check`; runs alongside `seo-google` when both are configured, or as a GA4 alternative when GA4 is not)
    - `seo-posthog` -- PostHog analytics via read-only HogQL (include when PostHog MCP `exec` tool `mcp__posthog__exec` or `mcp__PostHog__exec` is available; runs alongside `seo-google` or as a GA4 alternative)
    - `seo-drift` -- Drift analysis: compare against stored baseline (include when drift baseline exists for the URL via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run drift_history.py <url>`)
@@ -182,7 +182,7 @@ If DataForSEO MCP tools are available, add the `seo-dataforseo` part alongside t
 
 ## Google API Integration (Optional)
 
-If Google API credentials are configured (`handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check`), add the `seo-google` part to enrich the audit with real Google field data: CrUX Core Web Vitals (replaces lab-only estimates), GSC URL indexation status, search performance (clicks, impressions, CTR), and GA4 organic traffic trends. The Performance (CWV) category score benefits most from field data.
+If Google API credentials are configured (`handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check`), add the `seo-google` part to enrich the audit with real Google field data: CrUX Core Web Vitals (replaces lab-only estimates), GSC URL indexation status, search performance (clicks, impressions, CTR), and GA4 organic traffic trends. The Performance (CWV) category score benefits most from field data.
 
 ## Matomo Integration (Optional)
 

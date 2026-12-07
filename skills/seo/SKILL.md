@@ -89,7 +89,7 @@ When the user invokes `/seo audit`, run Stage 0 fetch-once corpus sharing (`{dom
    - `seo-geo` includes the 5-6 query Search & Entity Grounding Check (WebSearch Proxy) (or Live Assistant Visibility Snapshot when paid scraper data is available), 30-day recheck, and Off-Site Entity Consistency Matrix
 3. Run `seo-backlinks` for Common Crawl domain-level metrics, adding Moz and Bing data when credentials are detected (`"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run backlinks_auth.py --check`)
 4. Conditional parts when applicable:
-   - `seo-google` when Google API credentials detected (`handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check`)
+   - `seo-google` when Google API credentials detected (`handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check`)
    - `seo-matomo` when Matomo credentials detected (`"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run matomo_auth.py --check`)
    - `seo-posthog` when the PostHog MCP `exec` tool is available (`mcp__posthog__exec` or `mcp__PostHog__exec`)
    - `seo-local` when local business detected; plus `seo-maps` when local business detected AND DataForSEO MCP available (`seo-maps` has no MCP tools, so first fetch paid maps data through the seo-dataforseo agent or your own DataForSEO MCP tools within cost guardrails and pass that data in the seo-maps prompt; without it `seo-maps` runs Tier 0 free and must say which tier was used)
@@ -119,7 +119,7 @@ status.search.google.com before stating that a rollout is complete.
 
 - Working and raw files (`{domain}-audit/raw/`, `findings/`, `fixes/`, `screenshots/`, `audit-data.json`) stay in the run workspace, relative to the current directory.
 - Final deliverables: publish `FULL-AUDIT-REPORT.md` and `ACTION-PLAN.md` as Handoff task documents (one stable key each, for example `full-audit-report` and `action-plan`) and generated HTML, PDF, XLSX files and charts as task attachments, following the `handoff` skill (documents and attachments sections). List them in the submission. Do not tell the user to open local files.
-- Google-backed commands run through `handoff-with` (see `seo-google`): credentials come from the platform's secret broker and must never be written to files or printed.
+- Google-backed commands run through `handoff-with` (see `seo-google`): credentials come from the platform's secret broker and must never be written to files or printed. `GOOGLE_API_KEY` is optional: if `handoff-with` refuses it (exit 126, secret not available), run the same command without the `handoff-with GOOGLE_API_KEY --` prefix (PageSpeed then uses Google's shared keyless quota; CrUX needs the key and goes under "Not checked") and continue; never block the task on it.
 
 ## Synthesis Methodology
 

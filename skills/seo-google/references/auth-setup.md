@@ -114,7 +114,7 @@ value (`--domain ""`) is always an error.
 ## Step 8: Verify Setup
 
 ```bash
-handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check
+handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check
 ```
 
 Expected output at Tier 2 (full):

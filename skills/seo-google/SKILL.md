@@ -33,11 +33,13 @@ credential to a file and never print it. If a needed secret is missing, request
 it through the platform (see the `services` skill) instead of asking for pasted
 values.
 
+`GOOGLE_API_KEY` is optional: if `handoff-with` refuses it (exit 126, secret not available), run the same command without the `handoff-with GOOGLE_API_KEY --` prefix (PageSpeed then uses Google's shared keyless quota; CrUX needs the key and goes under "Not checked") and continue; never block the task on it.
+
 ## Prerequisites
 
 Before executing any command, check credentials:
 ```bash
-handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check --json
+handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check --json
 ```
 
 Credentials are read from the environment that `handoff-with` provides:

@@ -98,6 +98,7 @@ Captures the current state of a page and stores it.
 2. Fetch page via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run fetch_page.py <URL>`
 3. Parse HTML via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run parse_html.py --url <URL> --json`
 4. Optionally fetch CWV via `handoff-with GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py <URL>` (use `--skip-cwv` to skip)
+   `GOOGLE_API_KEY` is optional: if `handoff-with` refuses it (exit 126, secret not available), run the same command without the `handoff-with GOOGLE_API_KEY --` prefix (PageSpeed then uses Google's shared keyless quota; CrUX needs the key and goes under "Not checked") and continue; never block the task on it.
 5. Hash HTML body and schema content (SHA-256)
 6. Store snapshot in SQLite
 

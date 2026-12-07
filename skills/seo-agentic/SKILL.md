@@ -49,6 +49,7 @@ Run the steps in this order and keep every tool's JSON for the report.
    Report the fraction as `X/N` exactly as computed. Never convert it to a
    percentage and never assume N: it is at most 6, and N/A and informative
    audits drop out. Read `references/lighthouse-agentic-category.md` before explaining it.
+   `GOOGLE_API_KEY` is optional: if `handoff-with` refuses it (exit 126, secret not available), run the same command without the `handoff-with GOOGLE_API_KEY --` prefix (PageSpeed then uses Google's shared keyless quota; CrUX needs the key and goes under "Not checked") and continue; never block the task on it.
 2. **HTTP and markup checks.**
    `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run agentic_check.py <url> --json`.
    Covers server-rendered content, robots.txt groups per AI agent and
