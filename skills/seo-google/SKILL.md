@@ -25,24 +25,29 @@ Chrome user metrics, real indexation status, search performance, and organic tra
 All APIs are free. Setup requires a Google Cloud project with API key and/or
 service account -- run `/seo google setup` for step-by-step instructions.
 
+**Handoff platform credentials.** Google credentials come from the platform's
+secret broker (`GOOGLE_SERVICE_ACCOUNT_JSON` = the service-account JSON content,
+`GA4_PROPERTY_ID`, `GOOGLE_API_KEY`). Run every Google-backed command through
+`handoff-with NAME [NAME...] -- <command>` as shown below. Never write a
+credential to a file and never print it. If a needed secret is missing, request
+it through the platform (see the `services` skill) instead of asking for pasted
+values.
+
 ## Prerequisites
 
 Before executing any command, check credentials:
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check --json
+handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check --json
 ```
 
-Config file: `~/.config/claude-seo/google-api.json`, or `google-api.json` in `CLAUDE_SEO_PROFILE_DIR` when a project sets one (see `references/auth-setup.md`, Per-Project Profiles).
-```json
-{
-  "service_account_path": "/path/to/service_account.json",
-  "api_key": "<GOOGLE_API_KEY>",
-  "default_property": "sc-domain:example.com",
-  "ga4_property_id": "properties/123456789"
-}
-```
+Credentials are read from the environment that `handoff-with` provides:
+`GOOGLE_SERVICE_ACCOUNT_JSON` (service-account JSON content), `GA4_PROPERTY_ID`
+(for example `properties/123456789`), `GOOGLE_API_KEY` (PSI/CrUX). The scripts
+still honor a local config file when one already exists
+(`references/auth-setup.md`), but on the platform do not create one.
 
-If missing, read `references/auth-setup.md` and walk the user through setup.
+If `--check` reports nothing configured, read `references/auth-setup.md` and
+request the missing secrets through the platform.
 
 ### Credential Tiers
 
@@ -89,7 +94,7 @@ Always communicate the detected tier before running commands.
 
 Combined Lighthouse lab data + CrUX field data.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py <url> --json`
+**Script:** `handoff-with GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py <url> --json`
 **Reference:** `references/pagespeed-crux-api.md` (Core Web Vitals thresholds: `references/crux-history-api.md`)
 **Report the Lighthouse build** from the output's `lighthouse_version` field instead of assuming the latest release.
 **Default:** Both mobile + desktop strategies, all Lighthouse categories.
@@ -101,13 +106,13 @@ Chrome user metrics). CrUX tries URL-level first, falls back to origin-level.
 
 CrUX field data only (no Lighthouse run). Faster.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py <url> --crux-only --json`
+**Script:** `handoff-with GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py <url> --crux-only --json`
 
 ### `/seo google crux-history <url>`
 
 25-week CrUX History trends. Shows whether CWV metrics are improving, stable, or degrading.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run crux_history.py <url> --json`
+**Script:** `handoff-with GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run crux_history.py <url> --json`
 **Reference:** `references/crux-history-api.md`
 
 Output includes per-metric trend direction, percentage change, and weekly p75 values.
@@ -120,8 +125,8 @@ Output includes per-metric trend direction, percentage change, and weekly p75 va
 
 Search Analytics: clicks, impressions, CTR, position for last 28 days.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_query.py --property <property> --json`
-**Site URL or host instead of a property** (every site audit): `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_query.py --domain <audited-domain> --json`
+**Script:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_query.py --property <property> --json`
+**Site URL or host instead of a property** (every site audit): `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_query.py --domain <audited-domain> --json`
 **Which flag:** a GSC property (`sc-domain:example.com`, or a URL-prefix property the user named as such) goes to `--property`; a site URL or host goes to `--domain`, which looks up that site's property and refuses another site's. Never pass a property to `--domain` or leave either flag empty. With neither flag the script names the default property on stderr, or exits if a `sites` mapping is configured (`references/auth-setup.md`).
 **Reference:** `references/search-console-api.md`
 **Default:** 28 days, dimensions=query,page, type=web, limit=1000.
@@ -152,7 +157,7 @@ dimension rows, not the size of every pagination request.
 
 URL Inspection: real indexation status from Google.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_inspect.py <url> --domain <audited-domain> --json`
+**Script:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_inspect.py <url> --domain <audited-domain> --json`
 
 Returns: verdict (PASS/FAIL), coverage state, robots.txt status, indexing state,
 page fetch state, canonical selection, rich results. (`mobileUsabilityResult` is deprecated
@@ -162,7 +167,7 @@ in the API; do not report it as a mobile-usability check.)
 
 Batch inspection from a file (one URL per line). Rate limited to 2,000/day per site.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_inspect.py --batch <file> --domain <audited-domain> --json`
+**Script:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_inspect.py --batch <file> --domain <audited-domain> --json`
 
 ### `/seo google sitemaps <property>`
 
@@ -170,8 +175,8 @@ List submitted sitemaps with status, errors, warnings. Sitemap contents report
 submitted counts only; URL Inspection API is the indexation truth for whether
 specific URLs are indexed.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_query.py sitemaps --property <property> --json`
-**Site URL or host instead of a property:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_query.py sitemaps --domain <audited-domain> --json`
+**Script:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_query.py sitemaps --property <property> --json`
+**Site URL or host instead of a property:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run gsc_query.py sitemaps --domain <audited-domain> --json`
 
 ---
 
@@ -181,7 +186,7 @@ specific URLs are indexed.
 
 Notify Google of a URL update.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run indexing_notify.py <url> --json`
+**Script:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run indexing_notify.py <url> --json`
 **Reference:** `references/indexing-api.md`
 
 The Indexing API is officially for JobPosting and BroadcastEvent/VideoObject pages.
@@ -193,7 +198,7 @@ when the script reports `missing_indexing_scope`, relay the command it prints.
 
 Batch submit URLs from a file. Tracks quota usage.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run indexing_notify.py --batch <file> --json`
+**Script:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run indexing_notify.py --batch <file> --json`
 
 ---
 
@@ -203,8 +208,8 @@ Batch submit URLs from a file. Tracks quota usage.
 
 Organic traffic report: daily sessions, users, pageviews, bounce rate, engagement.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --property <property-id> --json`
-**Site URL or host, or no property ID given** (every site audit): `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --domain <audited-domain> --json`
+**Script:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --property <property-id> --json`
+**Site URL or host, or no property ID given** (every site audit): `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --domain <audited-domain> --json`
 **Which flag:** a numeric GA4 property ID goes to `--property`; a site URL or host goes to `--domain`. Same rules as `gsc` above.
 **Reference:** `references/ga4-data-api.md`
 **Default:** 28 days, filtered to Organic Search channel group.
@@ -215,8 +220,8 @@ Organic traffic report: daily sessions, users, pageviews, bounce rate, engagemen
 
 Top organic landing pages ranked by sessions.
 
-**Script:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --property <property-id> --report top-pages --json`
-**Site URL or host, or no property ID given:** `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --domain <audited-domain> --report top-pages --json`
+**Script:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --property <property-id> --report top-pages --json`
+**Site URL or host, or no property ID given:** `handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run ga4_report.py --domain <audited-domain> --report top-pages --json`
 
 ---
 
@@ -305,7 +310,7 @@ Display rate limits table. Read `references/rate-limits-quotas.md`.
 
 ## Reports
 
-After any analysis command, offer to generate a PDF, Interactive HTML Workbench, or XLSX report.
+After any analysis command, offer to generate a PDF, Interactive HTML Workbench, or XLSX report. Generated files are attached to the task as attachments (`handoff` skill), not left as local paths.
 
 ### `/seo google report <type>`
 
@@ -324,12 +329,12 @@ Generate an enterprise A4 PDF, Interactive HTML Workbench, or multi-sheet XLSX w
 - `--format html` builds the self-contained Interactive HTML Workbench (one-click Copy buttons for Fix Kit snippets, severity filters, and interactive checklist tracking).
 - `--format xlsx` exports a multi-sheet full-audit workbook (scores, findings, keywords, PAA, competitors, content gaps, action plan, and Google API tabs when present).
 - **Non-Google full-audit branding:** `--type full` works without Google API credentials; the Google API badge ("Powered by Google APIs") renders only when Google API sections are actually present in the input JSON.
-- **Optional white-label flags:** Pass `--prepared-by "<Agency Name>"` (default `"Claude SEO"`), `--client-name "<Client Name>"`, and `--accent-color "#RRGGBB"` (hex validated; default `#1e3a5f`) to customize the executive cover, footer, and brand accent color.
+- **Optional white-label flags:** Pass `--prepared-by "<Agency Name>"` (default `"SEO Audit"`), `--client-name "<Client Name>"`, and `--accent-color "#RRGGBB"` (hex validated; default `#1e3a5f`) to customize the executive cover, footer, and brand accent color.
 - **Validation gate:** Full-audit runs automatically invoke `validate_audit_data.py` to check score math, strict null precision on unmeasured keyword fields, and fix-kit placeholders.
 
 **Workflow:**
 1. Run data collection commands (`pagespeed`, `gsc`, `inspect-batch`, or `/seo audit`)
-2. Save JSON output to file: `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py <url> --json > data.json`
+2. Save JSON output to file: `handoff-with GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py <url> --json > data.json`
 3. Generate report: `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_report.py --type full --data data.json --domain <domain> --format all`
 
 **Convention:** After completing analysis, suggest: "Generate a PDF or Interactive HTML report? Use `/seo google report <type>`"
@@ -349,7 +354,7 @@ Generate an enterprise A4 PDF, Interactive HTML Workbench, or multi-sheet XLSX w
 
 ## Cross-Skill Integration
 
-- **seo-audit**: Spawns `seo-google` agent for live CWV + indexation data (conditional)
+- **seo-audit**: Includes the `seo-google` part for live CWV + indexation data (conditional)
 - **seo-technical**: Uses pagespeed_check.py for real CWV field data
 - **seo-performance**: CrUX field data supplements Lighthouse lab data
 - **seo-sitemap**: GSC sitemap status shows submitted counts, errors, and warnings; use URL Inspection for indexation truth

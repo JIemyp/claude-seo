@@ -73,7 +73,7 @@ Google evaluates the **75th percentile** of page visits, 75% of visits must meet
 
 ```bash
 # PageSpeed Insights API (uses header-based API key handling)
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py URL --json
+handoff-with GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py URL --json
 
 # SPA-aware HTML/render inspection
 "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run render_page.py URL --mode auto --json
@@ -86,8 +86,8 @@ Google evaluates the **75th percentile** of page visits, 75% of visits must meet
 
 If Google API credentials are configured, prefer CrUX field data over Lighthouse lab data for CWV assessment:
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py URL --json
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run crux_history.py URL --json
+handoff-with GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py URL --json
+handoff-with GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run crux_history.py URL --json
 ```
 Field data (28-day Chrome user average) is more representative than lab data (single Lighthouse run). Use lab data as fallback when CrUX returns 404 (insufficient traffic).
 

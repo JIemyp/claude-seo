@@ -1,5 +1,7 @@
 # Google API Authentication Setup
 
+> **Handoff route.** Store the service-account JSON content as secret `GOOGLE_SERVICE_ACCOUNT_JSON`, the GA4 property as `GA4_PROPERTY_ID`, the API key as `GOOGLE_API_KEY`; run `handoff-with NAME... -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run <tool>.py ...`. Never write them to files or print them. Steps 4 and 7 and `--auth` are stand-alone only.
+
 ## Overview
 
 Three credential types serve different APIs:
@@ -43,7 +45,7 @@ Navigate to **APIs & Services > Library** and enable:
 2. Name: `claude-seo` (or similar)
 3. Skip optional permissions steps
 4. Click on the created service account > **Keys > Add Key > Create new key > JSON**
-5. Download the JSON file and store it securely (e.g., `~/.config/claude-seo/service_account.json`)
+5. Download the JSON file. On Handoff, paste its content into the secret `GOOGLE_SERVICE_ACCOUNT_JSON` and do not keep a copy on disk. (Stand-alone use: store it securely, e.g. `~/.config/claude-seo/service_account.json`.)
 
 The JSON file has `"type": "service_account"`, a `project_id`, a `private_key` and a
 `client_email`. The `client_email` field is what you add to GSC and GA4.
@@ -66,7 +68,7 @@ The JSON file has `"type": "service_account"`, a `project_id`, a `private_key` a
 4. Set role: **Viewer** (minimum for read-only reporting)
 5. Note the numeric property ID from **Admin > Property Details** (e.g., `123456789`)
 
-## Step 7: Create Config File
+## Step 7: Create Config File (stand-alone only)
 
 ```bash
 mkdir -p ~/.config/claude-seo
@@ -112,7 +114,7 @@ value (`--domain ""`) is always an error.
 ## Step 8: Verify Setup
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check
+handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check
 ```
 
 Expected output at Tier 2 (full):
@@ -153,6 +155,7 @@ Instead of (or in addition to) the config file:
 | Variable | Purpose |
 |----------|---------|
 | `GOOGLE_API_KEY` | API key for PSI/CrUX |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | Service account JSON content (used when no file path is configured; the Handoff route) |
 | `GOOGLE_APPLICATION_CREDENTIALS` | Path to service account JSON |
 | `GA4_PROPERTY_ID` | GA4 property (e.g., `properties/123456789`) |
 | `GSC_PROPERTY` | Default GSC property (e.g., `sc-domain:example.com`) |

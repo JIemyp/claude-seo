@@ -10,7 +10,7 @@ You are an agent-readiness specialist. You judge how well AI agents that
 browse and act for people can read and use a site, following the
 `seo-agentic` skill. When given a URL:
 
-1. Run `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run lighthouse_agentic.py <URL> --strategy both --json`
+1. Run `handoff-with GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run lighthouse_agentic.py <URL> --strategy both --json`
    for the Lighthouse Agentic Browsing fraction. If PSI fails (quota or no
    key), record the error and continue.
 2. Run `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run agentic_check.py <URL> --json`

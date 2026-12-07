@@ -272,6 +272,26 @@ def load_config() -> dict:
     return config
 
 
+SERVICE_ACCOUNT_JSON_ENV = "GOOGLE_SERVICE_ACCOUNT_JSON"
+
+
+def _service_account_info_from_env() -> Optional[dict]:
+    """Service-account key content from GOOGLE_SERVICE_ACCOUNT_JSON (Handoff
+    secret broker delivers it as env content, not a file). Returns the parsed
+    dict when it has client_email and private_key, else None. The value is
+    never printed."""
+    raw = os.environ.get(SERVICE_ACCOUNT_JSON_ENV)
+    if not raw or not raw.strip():
+        return None
+    try:
+        data = json.loads(raw)
+    except (json.JSONDecodeError, TypeError):
+        return None
+    if not isinstance(data, dict) or "client_email" not in data or "private_key" not in data:
+        return None
+    return data
+
+
 def get_service_account_credentials(scopes: list):
     """
     Load Google service account credentials.
@@ -296,7 +316,16 @@ def get_service_account_credentials(scopes: list):
     sa_path = config.get("service_account_path")
 
     if not sa_path:
-        return None
+        env_info = _service_account_info_from_env()
+        if env_info is None:
+            return None
+        try:
+            return service_account.Credentials.from_service_account_info(
+                env_info, scopes=scopes
+            )
+        except Exception as e:
+            print(f"Error loading service account from {SERVICE_ACCOUNT_JSON_ENV}: {e}", file=sys.stderr)
+            return None
 
     sa_path = os.path.expanduser(sa_path)
     if not os.path.exists(sa_path):
@@ -1038,7 +1067,13 @@ def check_credentials(service: str) -> dict:
         else:
             # Fall back to service account
             sa_path = config.get("service_account_path")
-            if not sa_path and _load_gcloud_adc() is not None:
+            env_sa = None if sa_path else _service_account_info_from_env()
+            if env_sa is not None:
+                result["available"] = True
+                result["method"] = "service_account"
+                result["client_email"] = env_sa.get("client_email")
+                result["note"] = f"Credentials from {SERVICE_ACCOUNT_JSON_ENV}"
+            elif not sa_path and _load_gcloud_adc() is not None:
                 result["available"] = True
                 result["method"] = "gcloud_adc"
                 result["account"] = _load_gcloud_adc().get("account")
@@ -1109,7 +1144,9 @@ def detect_tier() -> dict:
     # Check service account
     if not has_authenticated:
         sa_path = config.get("service_account_path")
-        if sa_path:
+        if not sa_path and _service_account_info_from_env() is not None:
+            has_authenticated = True
+        elif sa_path:
             sa_path = os.path.expanduser(sa_path)
             if os.path.exists(sa_path):
                 try:
@@ -1230,6 +1267,8 @@ FASTEST, FOR PROPERTIES YOU OWN: use your own Google account
 ENVIRONMENT VARIABLE ALTERNATIVES:
    GOOGLE_API_KEY              - API key
    GOOGLE_APPLICATION_CREDENTIALS - Path to service account JSON
+   GOOGLE_SERVICE_ACCOUNT_JSON - Service account JSON content (used when no file path is configured;
+                                 on Handoff supplied by `handoff-with`, never write it to a file)
    GA4_PROPERTY_ID             - GA4 property ID (e.g., properties/123456789)
    GSC_PROPERTY                - Default Search Console property
 """)

@@ -3,7 +3,7 @@ name: seo-drift
 description: >
   SEO drift analysis agent. Captures baselines of SEO-critical page elements and
   compares against stored snapshots to detect regressions. Reports changes with
-  severity classification. Only spawned when a drift baseline exists for the URL.
+  severity classification. Only included when a drift baseline exists for the URL.
 model: sonnet
 maxTurns: 30
 tools: Read, Bash, Write, Glob, Grep
@@ -61,7 +61,7 @@ For comparisons, present:
 1. Summary line: number of CRITICAL / WARNING / INFO findings
 2. Table of all triggered rules with severity, old value, new value, and action
 3. Cross-skill recommendations for any CRITICAL or WARNING findings
-4. Offer HTML report generation for sharing with stakeholders
+4. Offer HTML report generation for sharing with stakeholders; attach it to the task (`handoff` skill)
 
 ## Audit Persistence
 

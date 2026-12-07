@@ -75,7 +75,7 @@ Run 5-6 real queries via WebSearch (1-2 brand/name, 2 category/commercial, 2 use
 - **Honest labeling:** Label WebSearch-only checks explicitly as **"Search & Entity Grounding Check (WebSearch Proxy)"**. Reserve **"Live Assistant Visibility Snapshot"** strictly for real assistant scraper outputs passed in from DataForSEO, SE Ranking, or Profound
 - Log verbatim per query: `query`, `query_type`, `appeared` (Yes/No), `domain_cited` (Yes/No), `sources_cited` (exact domains/URLs), and `factual_errors`
 - Include the mandatory point-in-time disclaimer (LLM/search answers vary by model, session, and location) and set `recheck_date` to +30 days
-- **Paid tool data (orchestrator-passed):** Subagents have no MCP tools. If the audit orchestrator passes pre-fetched DataForSEO, SE Ranking, or Profound AI visibility / LLM mention JSON in the prompt, label it **"Live Assistant Visibility Snapshot"** and incorporate those measured numbers with their source; otherwise never invent numeric platform visibility scores
+- **Paid tool data (orchestrator-passed):** Delegated parts have no MCP tools. If the audit orchestrator passes pre-fetched DataForSEO, SE Ranking, or Profound AI visibility / LLM mention JSON in the prompt, label it **"Live Assistant Visibility Snapshot"** and incorporate those measured numbers with their source; otherwise never invent numeric platform visibility scores
 
 ## Off-Site Entity Consistency Matrix
 

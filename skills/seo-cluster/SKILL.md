@@ -205,7 +205,7 @@ Generate `cluster-map.html` using the template at `templates/cluster-map.html`.
    script block. Use `#RRGGBB` cluster colors; anything else falls back to the
    default palette.
 4. Write the completed HTML file to the output directory
-5. Inform user: "Open `cluster-map.html` in a browser to explore the interactive cluster map."
+5. Attach `cluster-map.html` to the task (`handoff` skill attachments) so the user can explore the interactive cluster map.
 
 ---
 

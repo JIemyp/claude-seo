@@ -33,6 +33,8 @@ Predict clicks, impressions, and cost for keywords.
 
 ## Configuration
 
+Platform note: Keyword Planner (Tier 3) still reads these values and an OAuth token from the local config files; it has no platform-secret route yet, so treat it as an optional extension that is only available when that configuration already exists.
+
 Add to `google-api.json` in the config directory (default `~/.config/claude-seo/`, or `CLAUDE_SEO_PROFILE_DIR` when the project sets it):
 
 ```json

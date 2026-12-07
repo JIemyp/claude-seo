@@ -1,3 +1,7 @@
+## Handoff adaptation
+
+This fork adapts the skills to the Handoff agent platform (secrets through `handoff-with`, delegation as Handoff subtasks, deliverables as task documents and attachments) without changing the SEO checks, crawlers, scoring or script logic. See [HANDOFF.md](HANDOFF.md).
+
 <!--
   Claude SEO (claude-seo): free, open-source SEO audit plugin for Claude Code by Agrici Daniel.
   Technical SEO, Core Web Vitals, E-E-A-T, Schema.org, AI search (GEO), local SEO, e-commerce and international SEO.

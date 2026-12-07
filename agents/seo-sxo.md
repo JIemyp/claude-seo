@@ -20,7 +20,7 @@ then comparing that against the target page.
 ### 1. Fetch and Parse Target Page (Single Fetch, Reuse Cache)
 
 - If `output_dir/raw/` already contains the rendered HTML and JSON (for example `output_dir/raw/homepage.html` and `output_dir/raw/homepage.json`), reuse those files directly without re-fetching.
-- Otherwise fetch ONCE using `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run render_page.py "<url>" --mode auto --output /tmp/sxo-page.html --json` (or `--output output_dir/raw/sxo-page.html` when `output_dir` is set).
+- Otherwise fetch ONCE using `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run render_page.py "<url>" --mode auto --output sxo-page.html --json` (or `--output output_dir/raw/sxo-page.html` when `output_dir` is set).
 - Parse the local saved HTML file with `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run parse_html.py <saved-html-path> --url "<url>" --json` (passing `--url` alongside a local file supplies `base_url` for link extraction without re-fetching, whereas passing `--url` without a local file would double-fetch the page).
 - Identify: page type, title, H1, meta description, headings, word count, schema, CTAs, media.
 - If no keyword was provided, derive primary keyword from title + H1 overlap.
@@ -83,7 +83,7 @@ Score the target page across 7 dimensions (100 points total):
 - Lead with mismatch finding if one exists (this is the key insight)
 - Include the structured SERP Features & Question Signals table
 - Include limitations section (what could not be assessed)
-- **Standalone mode only** (when `output_dir` is NOT provided by an audit orchestrator): offer `"Generate a PDF report? Use /seo google report"`. Do not emit this prompt when running as an audit subagent.
+- **Standalone mode only** (when `output_dir` is NOT provided by an audit orchestrator): offer `"Generate a PDF report? Use /seo google report"`. Do not emit this prompt when running as a delegated audit part. A generated PDF is attached to the task (`handoff` skill).
 
 ## Pre-Delivery Checklist
 

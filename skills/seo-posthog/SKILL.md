@@ -46,7 +46,7 @@ through the MCP `exec` tool (`call execute-sql`). Options: days (default 28) and
 
 ## Cross-skill delegation
 
-During `/seo audit`, the orchestrator spawns the `seo-posthog` agent when
+During `/seo audit`, the orchestrator includes the `seo-posthog` part when
 the PostHog MCP `exec` tool is available: `mcp__posthog__exec` when the server
 is registered in lowercase, as this extension's installer does, or
 `mcp__PostHog__exec` otherwise. Either spelling counts. It can run alongside

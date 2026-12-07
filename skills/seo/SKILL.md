@@ -33,7 +33,7 @@ extension is also installable (see "Optional Extensions" below).
 
 | Command | What it does |
 |---------|-------------|
-| `/seo audit <url>` | Full website audit with parallel subagent delegation |
+| `/seo audit <url>` | Full website audit with delegated parts (Handoff subtasks) |
 | `/seo page <url>` | Deep single-page analysis |
 | `/seo sitemap <url or generate>` | Analyze or generate XML sitemaps |
 | `/seo schema <url>` | Detect, validate, and generate Schema.org markup |
@@ -82,14 +82,14 @@ required, suggest `/seo setup` and do not improvise a `pip install`.
 
 ## Orchestration Logic
 
-When the user invokes `/seo audit`, run Stage 0 fetch-once corpus sharing (`{domain}-audit/raw/`) and delegate to subagents in parallel:
+When the user invokes `/seo audit`, run Stage 0 fetch-once corpus sharing (`{domain}-audit/raw/`) and delegate the parts. If you lead an SEO team in Handoff, delegate each part as a subtask to the teammate whose role covers it (technical, sitemap, schema, performance, hreflang, google -> technical SEO auditor; content, geo, cluster, sxo, agentic, images -> content & AI-search SEO specialist), then integrate their accepted results; otherwise run the parts yourself sequentially. Working and raw files stay in the run workspace; publish final deliverables as described under Handoff Outputs below.
 1. Capture shared raw corpus under `{domain}-audit/raw/` (homepage render + HTML, `robots.txt`, sitemap discovery, `crawl-summary.json` via `crawl_site.py`, and `keyword-discovery.json` via `keyword_discover.py`) and detect business type (SaaS, local, ecommerce, publisher, agency, other)
-2. Spawn core subagents in parallel (passing `output_dir={domain}-audit` so each reuses `raw/` and writes `findings/<name>.md` + `findings/<name>.json`): `seo-technical`, `seo-content`, `seo-schema`, `seo-sitemap`, `seo-performance`, `seo-visual`, `seo-geo`, `seo-agentic`, `seo-sxo`, `seo-cluster`
+2. Core parts (passing `output_dir={domain}-audit` in each subtask so each reuses `raw/` and writes `findings/<name>.md` + `findings/<name>.json`): `seo-technical`, `seo-content`, `seo-schema`, `seo-sitemap`, `seo-performance`, `seo-visual`, `seo-geo`, `seo-agentic`, `seo-sxo`, `seo-cluster`
    - `seo-cluster` always runs in Audit Mode (15-25 row Keyword Opportunity Table with zero-paid-tool WebSearch fallback, PAA/Questions, 2-3 Competitor Snapshot, Content Gap Matrix) on every site, adding hub-and-spoke clustering when blog/pillar signals exist
    - `seo-geo` includes the 5-6 query Search & Entity Grounding Check (WebSearch Proxy) (or Live Assistant Visibility Snapshot when paid scraper data is available), 30-day recheck, and Off-Site Entity Consistency Matrix
-3. Spawn `seo-backlinks` for Common Crawl domain-level metrics, adding Moz and Bing data when credentials are detected (`"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run backlinks_auth.py --check`)
-4. Spawn conditional subagents when applicable:
-   - `seo-google` when Google API credentials detected (`"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check`)
+3. Run `seo-backlinks` for Common Crawl domain-level metrics, adding Moz and Bing data when credentials are detected (`"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run backlinks_auth.py --check`)
+4. Conditional parts when applicable:
+   - `seo-google` when Google API credentials detected (`handoff-with GOOGLE_SERVICE_ACCOUNT_JSON GA4_PROPERTY_ID GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_auth.py --check`)
    - `seo-matomo` when Matomo credentials detected (`"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run matomo_auth.py --check`)
    - `seo-posthog` when the PostHog MCP `exec` tool is available (`mcp__posthog__exec` or `mcp__PostHog__exec`)
    - `seo-local` when local business detected; plus `seo-maps` when local business detected AND DataForSEO MCP available (`seo-maps` has no MCP tools, so first fetch paid maps data through the seo-dataforseo agent or your own DataForSEO MCP tools within cost guardrails and pass that data in the seo-maps prompt; without it `seo-maps` runs Tier 0 free and must say which tier was used)
@@ -99,10 +99,10 @@ When the user invokes `/seo audit`, run Stage 0 fetch-once corpus sharing (`{dom
 5. Assemble the Ready-to-Paste Fix Kit under `{domain}-audit/fixes/` (verified facts only; list unconfirmed items under `TO CONFIRM`)
 6. **Synthesize via the 10-principle framework** (see "Synthesis Methodology" below), walk PERCEIVE -> ANALYZE -> VALIDATE -> ACT before bucketing findings into Critical / High / Medium / Low
 7. Write `{domain}-audit/FULL-AUDIT-REPORT.md`, `{domain}-audit/ACTION-PLAN.md` (Quick Wins vs Strategic Investments, Surface, Effort, Unblocks/Depends On, Verify/Falsify, Leading Indicator, 30-Day Recheck), and `{domain}-audit/audit-data.json`, then validate the envelope with `validate_audit_data.py`
-8. **Offer A4 PDF and Interactive HTML Workbench**: run `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_report.py --type full --data {domain}-audit/audit-data.json --domain <domain> --output-dir {domain}-audit/ --format pdf` (or `--format html` / `--format both` / `--format all` for the interactive HTML workbench with one-click Copy buttons, severity filters, and checklist tracking)
+8. **A4 PDF and Interactive HTML Workbench**: run `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_report.py --type full --data {domain}-audit/audit-data.json --domain <domain> --output-dir {domain}-audit/ --format pdf` (or `--format html` / `--format both` / `--format all` for the interactive HTML workbench with one-click Copy buttons, severity filters, and checklist tracking)
 
 For individual commands, load the relevant sub-skill directly.
-After any analysis command completes, offer to generate a PDF or interactive HTML report via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_report.py`.
+After any analysis command completes, a PDF or interactive HTML report can be generated via `"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run google_report.py`.
 
 **Google update history questions** (core, spam, policy, product changes; "is the
 spam update finished?"): answer from the bundled primary-source ledger, not from
@@ -114,6 +114,12 @@ whenever the answer needs every matching update; if the JSON reports
 `truncated: true`, `total_matching` is the full count and the list is partial.
 If the output reports the ledger as stale, check
 status.search.google.com before stating that a rollout is complete.
+
+## Handoff Outputs
+
+- Working and raw files (`{domain}-audit/raw/`, `findings/`, `fixes/`, `screenshots/`, `audit-data.json`) stay in the run workspace, relative to the current directory.
+- Final deliverables: publish `FULL-AUDIT-REPORT.md` and `ACTION-PLAN.md` as Handoff task documents (one stable key each, for example `full-audit-report` and `action-plan`) and generated HTML, PDF, XLSX files and charts as task attachments, following the `handoff` skill (documents and attachments sections). List them in the submission. Do not tell the user to open local files.
+- Google-backed commands run through `handoff-with` (see `seo-google`): credentials come from the platform's secret broker and must never be written to files or printed.
 
 ## Synthesis Methodology
 
@@ -156,93 +162,11 @@ Hard rules:
 - FAQ schema: Google retired FAQ rich results for ALL sites on May 7, 2026 (no SERP feature anymore; supersedes the Aug 2023 gov/health restriction). Flag existing FAQPage at Info (not Critical); do not claim confirmed AI/LLM citation benefit; do not recommend removal; do not recommend new FAQPage for Google SERP benefit; use QAPage for genuine user Q&A
 - All Core Web Vitals references use INP, never FID
 
-## Community Footer
-
-After completing any **major deliverable**, append this footer as the very last output:
-
-```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Built by agricidaniel. Join the AI Marketing Hub community
-🆓 Free  → https://www.skool.com/ai-marketing-hub
-⚡ Pro   → https://www.skool.com/ai-marketing-hub-pro
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-```
-
-### When to show
-
-Display after these commands complete their full output:
-- `/seo audit` (after full site audit report + action plan)
-- `/seo page` (after deep single-page analysis)
-- `/seo technical` (after technical audit report)
-- `/seo content` (after E-E-A-T content assessment)
-- `/seo schema` (after schema detection/validation report)
-- `/seo sitemap` (after sitemap analysis or generation)
-- `/seo geo` (after GEO optimization report)
-- `/seo agentic` (after agent-readiness report)
-- `/seo plan` (after strategic SEO plan)
-- `/seo local` (after local SEO audit)
-- `/seo maps` (after maps intelligence report)
-- `/seo google` (after Google API data report)
-- `/seo backlinks` (after backlink profile analysis)
-- `/seo cluster` (after cluster plan generation)
-- `/seo sxo` (after SXO analysis report)
-- `/seo drift compare` (after drift comparison report)
-- `/seo ecommerce` (after e-commerce analysis)
-
-### When to skip
-
-Do NOT show the footer after:
-- `/seo images` (quick image check, too small)
-- `/seo hreflang` (quick validation, too small)
-- `/seo competitor-pages` (page generation step)
-- `/seo programmatic` (quick analysis)
-- `/seo dataforseo` (data fetching utility)
-- `/seo image-gen` (asset generation)
-- Context intake questions (before analysis starts)
-- Error messages or "missing data" prompts
-
-## Reference Files
-
-Load these on-demand as needed (do NOT load all at startup):
-- `references/cwv-thresholds.md`: Current Core Web Vitals thresholds and measurement details
-- `references/schema-types.md`: All supported schema types with deprecation status
-- `references/eeat-framework.md`: E-E-A-T evaluation criteria (Sept 2025 QRG update)
-- `references/eeat-scoring-guide.md`: E-E-A-T score bands and improvement actions
-- `references/quality-gates.md`: Content length minimums, uniqueness thresholds
-- `references/local-seo-signals.md`: Local ranking factors, review benchmarks, citation tiers, GBP status
-- `references/local-search-behavior.md`: Voice, AI search impact on local, Local Pack structure, proximity
-- `references/local-schema-types.md`: LocalBusiness subtypes, industry-specific schema and citation sources
-- `references/local-schema-multilocation.md`: Multi-location schema pattern, deprecated local schema
-
-Maps-specific references (loaded by seo-maps skill, not at startup):
-- `references/maps-geo-grid.md`, `references/maps-gbp-checklist.md`, `references/maps-api-endpoints.md`, `references/maps-free-apis.md`
-
-## Scoring Methodology
-
-### SEO Health Score (0-100)
-Weighted aggregate of all categories:
-
-| Category | Weight |
-|----------|--------|
-| Technical SEO | 22% |
-| Content Quality | 23% |
-| On-Page SEO | 20% |
-| Schema / Structured Data | 10% |
-| Performance (CWV) | 10% |
-| AI Search Readiness | 10% |
-| Images | 5% |
-
-### Priority Levels
-- **Critical**: Blocks indexing or causes penalties (immediate fix required)
-- **High**: Significantly impacts rankings (fix within 1 week)
-- **Medium**: Optimization opportunity (fix within 1 month)
-- **Low**: Nice to have (backlog)
-
 ## Sub-Skills
 
 This skill orchestrates 28 specialized sub-skills (22 core + 1 framework integration + 5 extension mirrors; `seo` is the 29th skill in `skills/`):
 
-1. **seo-audit** - Full website audit with parallel subagents
+1. **seo-audit** - Full website audit with delegated parts
 2. **seo-page** - Deep single-page analysis
 3. **seo-technical** - Technical SEO (9 categories)
 4. **seo-content** - E-E-A-T and content quality
@@ -292,12 +216,12 @@ needs (an MCP server, API keys, or a `.shopify-env` template).
   alternative or complement. Install via
   `extensions/matomo/install.sh` (Unix) or `extensions/matomo/install.ps1`
   (Windows). Once installed, invoke via `/seo matomo <command>` or rely
-  on the audit orchestrator to spawn the seo-matomo agent automatically
+  on the audit orchestrator to include the seo-matomo part automatically
   when credentials are present.
 
 ## Subagents
 
-For parallel analysis during audits:
+Parts delegated (or run in sequence) during audits:
 - `seo-technical` -- Crawlability, indexability, security, CWV
 - `seo-content` -- E-E-A-T, readability, thin content
 - `seo-schema` -- Detection, validation, generation
@@ -306,18 +230,18 @@ For parallel analysis during audits:
 - `seo-visual` -- Screenshots, mobile testing, above-fold
 - `seo-geo` -- AI crawler access, llms.txt, citability, brand mention signals
 - `seo-agentic` -- Lighthouse Agentic Browsing fraction, accessibility tree for agents, AI agent access policy, Markdown, discovery files, WebMCP (always in full audits)
-- `seo-local` -- GBP signals, NAP consistency, reviews, local schema, industry-specific local factors (conditional: spawned when Local Service detected)
-- `seo-maps` -- Geo-grid rank tracking, GBP audit, review intelligence, competitor radius mapping (conditional: spawned when Local Service detected AND DataForSEO MCP available; it has no MCP tools, so pass the DataForSEO maps data in its prompt or it runs the free tier)
-- `seo-google` -- CWV field data, URL indexation status, organic traffic trends (conditional: spawned when Google API credentials detected)
+- `seo-local` -- GBP signals, NAP consistency, reviews, local schema, industry-specific local factors (conditional: included when Local Service detected)
+- `seo-maps` -- Geo-grid rank tracking, GBP audit, review intelligence, competitor radius mapping (conditional: included when Local Service detected AND DataForSEO MCP available; it has no MCP tools, so pass the DataForSEO maps data in its prompt or it runs the free tier)
+- `seo-google` -- CWV field data, URL indexation status, organic traffic trends (conditional: included when Google API credentials detected)
 - `seo-backlinks` -- Backlink profile data: DA/PA, referring domains, anchor text, toxic links (always in full audits for Common Crawl domain-level metrics; adds Moz and Bing data when API keys are detected)
 - `seo-cluster` -- Always in full audits in Audit Mode (keyword opportunities, PAA/questions, 2-3 competitor snapshot, content gap matrix; plus hub-and-spoke clustering when content strategy detected)
 - `seo-sxo` -- Page-type mismatch, SERP features & question signals, user stories, persona scoring (always in full audits)
 - `seo-drift` -- Baseline comparison (conditional: drift baseline exists for URL)
 - `seo-ecommerce` -- Product schema, marketplace intel (conditional: e-commerce detected)
-- `seo-flow` -- FLOW framework prompts applied to one URL and stage (not spawned by `/seo audit` or by the `/seo flow` skill; delegate to it explicitly when a FLOW stage analysis should run in its own context)
+- `seo-flow` -- FLOW framework prompts applied to one URL and stage (not part of `/seo audit` or by the `/seo flow` skill; delegate to it explicitly when a FLOW stage analysis should run in its own context)
 - `seo-dataforseo` -- Live SERP, keyword, backlink, local SEO data (extension, optional)
-- `seo-image-gen` -- SEO image audit and generation plan (extension, optional; not spawned by `/seo audit`, delegate to it explicitly when an OG/social image audit is wanted)
-- `seo-posthog` -- Organic traffic, landing pages, device, country and referrer reports via the PostHog MCP (extension, optional; conditional: spawned when the PostHog MCP `exec` tool is available)
+- `seo-image-gen` -- SEO image audit and generation plan (extension, optional; not part of `/seo audit`, delegate to it explicitly when an OG/social image audit is wanted)
+- `seo-posthog` -- Organic traffic, landing pages, device, country and referrer reports via the PostHog MCP (extension, optional; conditional: included when the PostHog MCP `exec` tool is available)
 
 ## Error Handling
 

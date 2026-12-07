@@ -97,7 +97,7 @@ October 2026 dataset (published 2026-11-11)
 
 ```bash
 # PageSpeed Insights API + CrUX (bundled script, reads the configured Google API key)
-"${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py URL --json
+handoff-with GOOGLE_API_KEY -- "${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo" run pagespeed_check.py URL --json
 
 # Raw PageSpeed Insights API call (replace YOUR_API_KEY with your key)
 curl -H "X-Goog-Api-Key: YOUR_API_KEY" \
